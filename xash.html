@@ -741,6 +741,61 @@
 		ga('create', 'UA-68666752-4', 'auto');
 		ga('send', 'pageview');*/
 	</script>
+
+<script>
+(function () {
+    var canvas = document.getElementById('canvas');
+    var button = document.createElement('button');
+    button.textContent = 'Enable Touch';
+    button.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;padding:9px 14px;background:#555;color:#f0b418;border:2px solid #f0b418;border-radius:8px;touch-action:manipulation;display:none';
+    document.body.appendChild(button);
+    function key(type, code, char, scan) {
+        var e = new KeyboardEvent(type, {key:char, code:scan || '', bubbles:true, cancelable:true});
+        ['keyCode','which','charCode'].forEach(function (name) {
+            Object.defineProperty(e,name,{get:function(){return name === 'charCode' && type !== 'keypress' ? 0 : code;}});
+        });
+        canvas.dispatchEvent(e);
+    }
+    function tap(code, char, scan) {
+        key('keydown',code,char,scan);
+        key('keyup',code,char,scan);
+    }
+    button.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();});
+    button.addEventListener('click',function(e){
+        e.stopPropagation();
+        button.disabled = true;
+        canvas.focus();
+        tap(192,'`','Backquote');
+        setTimeout(function(){
+            var command = 'touch_enable 1';
+            for(var i=0;i<command.length;i++) {
+                var c=command.charAt(i);
+                var code=c==='_'?189:c===' '?32:c.toUpperCase().charCodeAt(0);
+                key('keydown',code,c);
+                key('keypress',c.charCodeAt(0),c);
+                key('keyup',code,c);
+            }
+            tap(13,'Enter','Enter');
+            setTimeout(function(){
+                canvas.focus();
+                tap(192,'`','Backquote');
+                button.disabled=false;
+            },350);
+        },350);
+    });
+    canvas.setAttribute('tabindex','0');
+    function updateButton(){
+        var full=document.fullscreenElement || document.webkitFullscreenElement;
+        var parent=full && full!==canvas ? full : document.body;
+        if(button.parentNode!==parent) parent.appendChild(button);
+        button.style.display=canvas.style.display==='none'?'none':'block';
+    }
+    new MutationObserver(updateButton).observe(canvas,{attributes:true,attributeFilter:['style']});
+    document.addEventListener('fullscreenchange',updateButton);
+    document.addEventListener('webkitfullscreenchange',updateButton);
+    updateButton();
+})();
+</script>
 </body>
 
 </html>
